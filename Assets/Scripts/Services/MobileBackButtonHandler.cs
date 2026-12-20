@@ -7,7 +7,6 @@ public class MobileBackButtonHandler : MonoBehaviour
 
     private void Awake()
     {
-        // Создаём действие, привязанное к клавише Escape (эмуляция кнопки "Назад")
         _backAction = new InputAction(binding: "<Keyboard>/escape");
         _backAction.performed += OnBackPressed;
     }

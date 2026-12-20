@@ -8,7 +8,9 @@ public enum WindowType
     HabitList,
     AddHabit,
     CustomHabit,
-    HabitDetail
+    HabitDetail,
+    Confirmation,
+    PhotoViewer
 }
 
 public class WindowService : MonoBehaviour
@@ -67,7 +69,17 @@ public class WindowService : MonoBehaviour
         window.Open();
         _current = window;
     }
+    public void OpenOverlay(WindowType type)
+    {
+        if (!_instances.TryGetValue(type, out var window))
+        {
+            Debug.LogError($"Window {type} is not registered");
+            return;
+        }
 
+        window.transform.SetAsLastSibling();
+        window.Open();
+    }
     public void Back()
     {
         if (_history.Count == 0) return;

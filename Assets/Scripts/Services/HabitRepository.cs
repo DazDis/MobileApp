@@ -108,4 +108,14 @@ public class HabitRepository : MonoBehaviour
     {
         _db.Update(log);
     }
+    public int GetTotalRelapses(int habitId)
+    {
+        int total = 0;
+        var logs = GetLogsForHabit(habitId);
+        foreach (var log in logs)
+        {
+            total += log.RelapseCount;
+        }
+        return total;
+    }
 }

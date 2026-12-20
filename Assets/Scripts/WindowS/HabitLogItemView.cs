@@ -1,3 +1,4 @@
+using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,7 +7,7 @@ public class HabitLogItemView : MonoBehaviour
 {
     [SerializeField] private TMP_Text _dayText;
     [SerializeField] private Image _photoImage;
-    [SerializeField] private Button _photoButton; // Новая кнопка для вызова камеры
+    [SerializeField] private Button _photoButton;
 
     private HabitLogData _log;
     private Sprite _loadedSprite;
@@ -33,10 +34,9 @@ public class HabitLogItemView : MonoBehaviour
             _dayText.color = Color.red;
         }
 
-        // Загрузка фото, если оно уже есть
         if (_photoImage != null)
         {
-            if (!string.IsNullOrEmpty(log.PhotoPath) && System.IO.File.Exists(log.PhotoPath))
+            if (!string.IsNullOrEmpty(log.PhotoPath) && File.Exists(log.PhotoPath))
             {
                 _photoImage.gameObject.SetActive(true);
                 LoadPhoto(log.PhotoPath);
@@ -48,46 +48,74 @@ public class HabitLogItemView : MonoBehaviour
     {
         if (_log == null) return;
 
-        // Проверка, занята ли камера, чтобы избежать конфликтов
+        if (!string.IsNullOrEmpty(_log.PhotoPath) && File.Exists(_log.PhotoPath))
+        {
+            var viewer = WindowService.Instance.Get<PhotoViewerWindow>(WindowType.PhotoViewer);
+
+            if (viewer != null)
+            {
+                viewer.Setup(_log.PhotoPath, () =>
+                {
+                    TakePicture();
+                });
+
+                WindowService.Instance.OpenOverlay(WindowType.PhotoViewer);
+            }
+        }
+        else
+        {
+            TakePicture();
+        }
+    }
+
+    private void TakePicture()
+    {
         if (NativeCamera.IsCameraBusy()) return;
 
-        // Вызов камеры. maxSize = 1024 (ограничение размера для экономии памяти)
-        NativeCamera.TakePicture((path) =>
+        NativeCamera.TakePicture((tempPath) =>
         {
-            // Если пользователь отменил съемку, path будет null
-            if (path == null) return;
+            if (tempPath == null) return;
 
-            // Сохраняем путь к фото в нашу модель
-            _log.PhotoPath = path;
-
-            // Обновляем запись в базе данных SQLite
-            HabitRepository.Instance.UpdateLog(_log);
-
-            // Обновляем UI (загружаем только что сделанное фото)
-            if (_photoImage != null)
+            try
             {
-                _photoImage.gameObject.SetActive(true);
-                LoadPhoto(path);
+                string fileName = $"habit_{_log.HabitId}_day_{_log.DayNumber}_{System.DateTime.Now.Ticks}.jpg";
+                string permanentPath = Path.Combine(Application.persistentDataPath, fileName);
+                File.Copy(tempPath, permanentPath, true);
+
+                _log.PhotoPath = permanentPath;
+
+                if (_log.Id == 0)
+                    HabitRepository.Instance.AddLog(_log);
+                else
+                    HabitRepository.Instance.UpdateLog(_log);
+
+                if (_photoImage != null)
+                {
+                    _photoImage.gameObject.SetActive(true);
+                    LoadPhoto(permanentPath);
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"Ошибка при сохранении фото: {e.Message}");
             }
         }, maxSize: 1024);
     }
 
     private void LoadPhoto(string path)
     {
-        // Загружаем текстуру из файла
         Texture2D texture = NativeCamera.LoadImageAtPath(path, 1024);
         if (texture != null)
         {
-            // Конвертируем текстуру в Sprite для отображения в UI Image
+            if (_loadedSprite != null) Destroy(_loadedSprite);
             _loadedSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
             _photoImage.sprite = _loadedSprite;
-            _photoImage.preserveAspect = true; // Сохраняем пропорции фото
+            _photoImage.preserveAspect = true;
         }
     }
 
     private void OnDestroy()
     {
-        // Очищаем память при удалении объекта списка
         if (_loadedSprite != null) Destroy(_loadedSprite);
     }
 }

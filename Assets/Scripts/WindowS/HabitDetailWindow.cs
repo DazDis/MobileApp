@@ -126,6 +126,7 @@ public class HabitDetailWindow : WindowBase
             {
                 var emptyLog = new HabitLogData
                 {
+                    HabitId = _habit.Id,
                     DayNumber = day,
                     RelapseCount = 0
                 };
@@ -138,8 +139,20 @@ public class HabitDetailWindow : WindowBase
 
     private void OnDeleteClicked()
     {
-        HabitRepository.Instance.Remove(_habit);
-        WindowService.Instance.ResetTo(WindowType.HabitList);
+        var confirmWindow = WindowService.Instance.Get<ConfirmationWindow>(WindowType.Confirmation);
+
+        if (confirmWindow != null)
+        {
+            confirmWindow.Setup(
+                () =>
+                {
+                    HabitRepository.Instance.Remove(_habit);
+                    WindowService.Instance.ResetTo(WindowType.HabitList);
+                }
+            );
+
+            WindowService.Instance.OpenOverlay(WindowType.Confirmation);
+        }
     }
 
     private void OnExportClicked()

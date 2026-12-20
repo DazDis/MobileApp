@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -67,7 +66,7 @@ public class AddHabitWindow : WindowBase
             if (existingHabit.Name.Equals(preset.Name, StringComparison.OrdinalIgnoreCase))
             {
                 Debug.LogWarning($"Привычка '{preset.Name}' уже добавлена!");
-                return; 
+                return;
             }
         }
 
@@ -75,10 +74,10 @@ public class AddHabitWindow : WindowBase
 
         var habit = new HabitData
         {
-            Name = preset.Name, 
+            Name = preset.Name,
             Description = preset.Description,
             StartUnixTime = now,
-            CreationUnixTime = now 
+            CreationUnixTime = now
         };
 
         HabitRepository.Instance.Add(habit);

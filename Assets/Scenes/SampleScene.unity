@@ -700,7 +700,11 @@ MonoBehaviour:
     Prefab: {fileID: 4449581134896456820, guid: d24c52246bf873f4faa20dd9d392a579, type: 3}
   - Type: 3
     Prefab: {fileID: 6943265391092061471, guid: 8398c1259dd42b3449bb74ca0f4830cf, type: 3}
-  _defaultWindow: 0
+  - Type: 5
+    Prefab: {fileID: 8991320342851020, guid: 712bb8fa3358e4642b672186d449c91c, type: 3}
+  - Type: 6
+    Prefab: {fileID: 7135372690772029923, guid: ba1a4f96976ceec49be7cbb8ab76a047, type: 3}
+  _defaultWindow: 1
 --- !u!4 &855850321
 Transform:
   m_ObjectHideFlags: 0

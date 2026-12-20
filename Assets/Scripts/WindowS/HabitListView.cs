@@ -14,6 +14,7 @@ public class HabitListView : WindowBase
     [SerializeField] private Button _addButton; 
 
     private readonly List<HabitItemView> _items = new();
+    private bool TutorialShown = false;
 
     private void Awake()
     {
@@ -32,8 +33,16 @@ public class HabitListView : WindowBase
     {
         if (HabitRepository.Instance != null) HabitRepository.Instance.Changed -= Rebuild;
     }
+    protected override void OnOpened()
+    {
+        Rebuild();
 
-    protected override void OnOpened() => Rebuild();
+        if (!TutorialShown)
+        {
+            WindowService.Instance.OpenOverlay(WindowType.Loading);
+            TutorialShown = true;
+        }
+    }
 
     private void Rebuild()
     {
